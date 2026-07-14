@@ -1,24 +1,26 @@
-# Python virtual environment
+# Virtual environment
 .venv/
-env/
 venv/
-ENV/
+env/
 
-# Python cache & compiled files
+# Model checkpoints (downloaded at runtime)
+models/
+
+# Temporary build directories
+wheels/
+patched/
+
+# Python bytecode
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
 
-# Application specific cache and downloads
-models/
-patched/
-wheels/
-
-# IDE files
-.vscode/
-.idea/
-
-# OS specific files
+# OS files
 .DS_Store
 Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

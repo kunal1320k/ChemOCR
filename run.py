@@ -61,6 +61,57 @@ else:
     if whls:
         run(f'"{PY}" -m pip install --no-deps --no-build-isolation "{whls[0]}"')
 
+# === Create torchtext compatibility shim ===
+# OpenNMT-py 2.2.0 imports legacy torchtext.data.Field etc. which were removed
+# in modern torchtext versions. We replace the torchtext package with a minimal
+# mock that satisfies these imports without loading the real (broken) package.
+print("Installing torchtext compatibility shim...")
+import shutil as _shutil
+SITE = VENV / "Lib" / "site-packages" if os.name == "nt" else VENV / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
+TT = SITE / "torchtext"
+
+# Remove any pip-installed torchtext (incompatible with our setup)
+run(f'"{PY}" -m pip uninstall torchtext torchdata -y')
+if TT.exists():
+    _shutil.rmtree(TT, ignore_errors=True)
+TT.mkdir(parents=True, exist_ok=True)
+
+(TT / "__init__.py").write_text(
+    "# Dummy torchtext package for OpenNMT-py compatibility\n"
+    "from . import data\n"
+    "from . import vocab\n",
+    encoding="utf-8"
+)
+
+(TT / "data.py").write_text(
+    "# Dummy torchtext.data for OpenNMT-py compatibility\n\n"
+    "class RawField:\n"
+    "    def __init__(self, *args, **kwargs): pass\n\n"
+    "class Field(RawField):\n"
+    "    def __init__(self, *args, **kwargs): pass\n\n"
+    "class LabelField(Field):\n"
+    "    def __init__(self, *args, **kwargs): pass\n\n"
+    "class Iterator:\n"
+    "    def __init__(self, *args, **kwargs): pass\n\n"
+    "class BucketIterator(Iterator):\n"
+    "    def __init__(self, *args, **kwargs): pass\n\n"
+    "class Dataset:\n"
+    "    def __init__(self, *args, **kwargs): pass\n\n"
+    "class Example:\n"
+    "    def __init__(self, *args, **kwargs): pass\n"
+    "    @classmethod\n"
+    "    def fromlist(cls, *args, **kwargs): return cls()\n",
+    encoding="utf-8"
+)
+
+(TT / "vocab.py").write_text(
+    "# Dummy torchtext.vocab for OpenNMT-py compatibility\n\n"
+    "class Vocab:\n"
+    "    def __init__(self, *args, **kwargs): pass\n",
+    encoding="utf-8"
+)
+print(f"Torchtext shim installed at {TT}")
+
 print("\nStarting server...")
 import webbrowser, threading, time
 threading.Thread(target=lambda:(time.sleep(2), webbrowser.open("http://localhost:8000")), daemon=True).start()

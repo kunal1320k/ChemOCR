@@ -134,6 +134,41 @@
       background: #ffffff !important;
       border-color: #e4e4e7 !important;
     }
+
+    /* === Crop Modal: keep all image areas white in dark mode === */
+    html.dark #cropModal > div {
+      background: #1e1e22 !important;
+      border-color: #27272a !important;
+    }
+
+    /* The image container inside crop modal must be white */
+    html.dark #cropModal > div > div:nth-child(2) {
+      background: #ffffff !important;
+      border-color: #3f3f46 !important;
+    }
+
+    /* Cropper.js injected containers - force white canvas */
+    html.dark .cropper-container,
+    html.dark .cropper-wrap-box,
+    html.dark .cropper-canvas,
+    html.dark .cropper-drag-box,
+    html.dark .cropper-bg {
+      background-color: #ffffff !important;
+    }
+
+    html.dark #cropImage {
+      background: #ffffff !important;
+    }
+
+    /* Drop zone preview area: white background when image is shown */
+    html.dark #drop {
+      background-color: #1a1a1e !important;
+    }
+
+    html.dark #preview {
+      background: #ffffff !important;
+      border-color: #3f3f46 !important;
+    }
   </style>
 </head>
 
@@ -527,11 +562,11 @@
     const cache = new Map(); async function loadSample(n, p) { if (cache.has(p)) { setFile(cache.get(p)); return; } try { const r = await fetch(p, { cache: 'force-cache' }); const b = await r.blob(); const f = new File([b], p, { type: 'image/png' }); cache.set(p, f); setFile(f); } catch (e) { alert(e.message); } }
     document.querySelectorAll('.sampleBtn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const k = b.dataset.sample; loadSample(k, k + '.png'); }));
 
-    async function health() { if (document.hidden) { schedule(); return; } try { const ac = new AbortController(); setTimeout(() => ac.abort(), 1500); const r = await fetch('/api/health', { signal: ac.signal, cache: 'no-store' }); const j = await r.json(); if (j.device === 'cuda') { els.gpuBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> GPU: ${j.gpu}`; state.backoff = 1000; } else { els.gpuBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span> ${j.device || 'CPU'} - ${j.mode || 'ready'}`; state.backoff = 2000; } } catch { els.gpuBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse"></span> Backend offline`; state.backoff = Math.min(state.backoff * 1.6, 10000); } schedule(); } function schedule() { clearTimeout(state.timer); state.timer = setTimeout(health, state.backoff); } health(); document.addEventListener('visibilitychange', () => { if (!document.hidden) health(); });
+    async function health() { if (document.hidden) { schedule(); return; } try { const ac = new AbortController(); setTimeout(() => ac.abort(), 1500); const r = await fetch('/api/health', { signal: ac.signal, cache: 'no-store' }); const j = await r.json(); if (j.device === 'cuda') { els.gpuBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> GPU: ${j.gpu}`; state.backoff = 1000; } else { els.gpuBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span> ${j.device || 'CPU'} - ${j.model || 'ready'}`; state.backoff = 2000; } } catch { els.gpuBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse"></span> Backend offline`; state.backoff = Math.min(state.backoff * 1.6, 10000); } schedule(); } function schedule() { clearTimeout(state.timer); state.timer = setTimeout(health, state.backoff); } health(); document.addEventListener('visibilitychange', () => { if (!document.hidden) health(); });
 
     function compress(file, max, q, cb) { const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)); const w = im.width * s | 0, h = im.height * s | 0; const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { alpha: false }).drawImage(im, 0, 0, w, h); c.toBlob(b => { URL.revokeObjectURL(u); cb(new File([b], file.name.replace(/\.\w+$/, '.webp'), { type: 'image/webp' })); }, 'image/webp', q); }; im.src = u; }
 
-    els.convert.onclick = async () => { if (!state.file) return; if (state.abort) state.abort.abort(); state.abort = new AbortController(); const t0 = performance.now(); els.convert.textContent = 'Converting...'; els.convert.disabled = true; els.processing.classList.remove('hidden'); let up = state.file; if (up.size > 1.5 * 1024 * 1024) { up = await new Promise(r => compress(up, 1024, 0.92, f => r(f))); } const fd = new FormData(); fd.append('file', up); const cl = els.clean.checked; try { const r = await fetch(`/api/predict?clean=${cl}`, { method: 'POST', body: fd, signal: state.abort.signal }); const j = await r.json(); const t1 = performance.now(); els.empty.classList.add('hidden'); els.result.classList.remove('hidden'); els.smilesBox.textContent = j.smiles; const v = !!j.valid; els.valid.textContent = v ? 'valid' : 'check needed'; els.valid.className = v ? 'text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex' : 'text-[11px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 inline-flex'; els.validText.textContent = v ? 'RDKit OK' : 'Needs review'; els.formula.textContent = j.formula || '--'; els.device.textContent = (j.gpu ? `Device: ${j.gpu}` : `Device: ${j.device}`) + ` - ${(t1 - t0).toFixed(0)}ms`; els.confText.textContent = (j.confidence * 100).toFixed(1) + '%'; requestAnimationFrame(() => els.confBar.style.width = (j.confidence * 100) + '%'); els.charCount.textContent = j.smiles.length + ' chars'; drawMol(j.smiles, j.formula); els.renderTime.textContent = `${(t1 - t0).toFixed(0)} ms`; } catch (e) { if (e.name !== 'AbortError') alert('Error: ' + e.message); } finally { els.convert.textContent = 'Convert to SMILES'; els.convert.disabled = false; els.processing.classList.add('hidden'); } };
+    els.convert.onclick = async () => { if (!state.file) return; if (state.abort) state.abort.abort(); state.abort = new AbortController(); const t0 = performance.now(); els.convert.textContent = 'Converting...'; els.convert.disabled = true; els.processing.classList.remove('hidden'); let up = state.file; if (up.size > 1.5 * 1024 * 1024) { up = await new Promise(r => compress(up, 1024, 0.92, f => r(f))); } const fd = new FormData(); fd.append('file', up); const cl = els.clean.checked; try { const r = await fetch(`/api/predict?clean=${cl}`, { method: 'POST', body: fd, signal: state.abort.signal }); const j = await r.json(); if (!r.ok || j.error) { throw new Error(j.error || `HTTP ${r.status}`); } const t1 = performance.now(); els.empty.classList.add('hidden'); els.result.classList.remove('hidden'); els.smilesBox.textContent = j.smiles; const v = !!j.valid; els.valid.textContent = v ? 'valid' : 'check needed'; els.valid.className = v ? 'text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex' : 'text-[11px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 inline-flex'; els.validText.textContent = v ? 'RDKit OK' : 'Needs review'; els.formula.textContent = j.formula || '--'; els.device.textContent = (j.gpu ? `Device: ${j.gpu}` : `Device: ${j.device}`) + ` - ${(t1 - t0).toFixed(0)}ms`; els.confText.textContent = (j.confidence * 100).toFixed(1) + '%'; requestAnimationFrame(() => els.confBar.style.width = (j.confidence * 100) + '%'); els.charCount.textContent = j.smiles.length + ' chars'; drawMol(j.smiles, j.formula); els.renderTime.textContent = `${(t1 - t0).toFixed(0)} ms`; } catch (e) { if (e.name !== 'AbortError') alert('Error: ' + e.message); } finally { els.convert.textContent = 'Convert to SMILES'; els.convert.disabled = false; els.processing.classList.add('hidden'); } };
 
     function drawMol(smi, form) { const fn = (form || 'molecule').replace(/[^a-zA-Z0-9_\-]/g, '') + '.svg'; const url = `/api/render/${encodeURIComponent(fn)}?smiles=${encodeURIComponent(smi)}&t=${Date.now()}&bg=white`; els.molImg.src = url; els.molContainer.classList.remove('hidden'); els.molEmpty.classList.add('hidden'); els.molImg.style.background = '#ffffff'; els.molImg.decode?.().catch(() => { }); }
     function copyA() { const t = els.smilesBox.textContent; if (!t) return; navigator.clipboard.writeText(t).then(() => { const b = $('copy'), b2 = $('copyInline'); const ob = b.textContent, ob2 = b2.textContent; b.textContent = 'Copied'; b2.textContent = 'Copied'; setTimeout(() => { b.textContent = ob; b2.textContent = ob2; }, 1200); }); }
