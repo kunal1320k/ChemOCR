@@ -1,0 +1,27 @@
+# Main Application Dependencies
+fastapi
+uvicorn
+pillow
+python-multipart
+psutil
+numpy<2.0
+huggingface_hub
+pandas
+einops
+opencv-python
+rdkit-pypi
+onnxruntime-gpu
+scikit-image
+scipy
+qudida
+
+# MolScribe Dependencies (must be installed with --no-deps to bypass version constraints)
+timm==0.4.12
+albumentations==1.1.0
+SmilesPE==0.0.3
+OpenNMT-py==2.2.0
+
+# PyTorch & Torchvision (requires CUDA index URL on Windows/Linux)
+# --index-url https://download.pytorch.org/whl/cu118
+torch==2.0.1
+torchvision==0.15.2
