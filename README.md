@@ -17,6 +17,8 @@ ChemOCR provides an end-to-end pipeline for Optical Chemical Structure Recogniti
 - **Zero-Config Setup:** Automated bootstrap script handles venv, dependencies, patching, and model download
 - **Lightweight Web UI:** Single-page interface for drag-and-drop inference
 
+### Next Update
+- I will try to add paint tool with color picker while croping (can help for better recognition)
 ## Tech Stack
 - **Backend:** FastAPI, Uvicorn
 - **ML Model:** MolScribe 1.1.1 (Swin Transformer backbone)
