@@ -31,7 +31,7 @@ This is the recommended method. No manual setup is required.
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/chemocr.git
+   git clone https://github.com/kunal1320k/ChemOCR.git
    cd chemocr
    ```
 
