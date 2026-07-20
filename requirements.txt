@@ -10,6 +10,7 @@ pandas
 einops
 opencv-python
 rdkit-pypi
+selfies
 onnxruntime-gpu
 scikit-image
 scipy
@@ -20,6 +21,9 @@ timm==0.4.12
 albumentations==1.1.0
 SmilesPE==0.0.3
 OpenNMT-py==2.2.0
+
+# Development
+pytest
 
 # PyTorch & Torchvision (requires CUDA index URL on Windows/Linux)
 # --index-url https://download.pytorch.org/whl/cu118

@@ -1,28 +1,31 @@
 # ChemOCR
 
-Web-based Chemical Structure OCR. Extracts molecular structures from images and converts them to SMILES, with validation and 2D rendering.
+Web-based Chemical Structure OCR. Extracts molecular structures from images and converts them to **12+ chemical formats** — SMILES, InChI, InChIKey, MOL V2000/V3000, SDF, MOL2, PDB, XYZ, CML, SELFIES, and JSON — with computed properties and 2D/3D rendering.
 
-ChemOCR uses [MolScribe](https://github.com/thomas0809/MolScribe) for image-to-SMILES prediction and [RDKit](https://www.rdkit.org/) for chemical validation and visualization, served via a FastAPI backend.
+ChemOCR uses [MolScribe](https://github.com/thomas0809/MolScribe) for image-to-SMILES prediction and [RDKit](https://www.rdkit.org/) for validation, format conversion, and visualization, served via a FastAPI backend.
 
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue) ![PyTorch 2.0.1](https://img.shields.io/badge/PyTorch-2.0.1%2Bcu118-EE4C2C) ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688) ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
 ## Overview
-ChemOCR provides an end-to-end pipeline for Optical Chemical Structure Recognition. Upload a chemical diagram and receive a validated SMILES string along with a clean, re-rendered structure. It is designed to be reproducible, GPU accelerated, and easy to run locally without manual environment configuration.
+ChemOCR provides an end-to-end pipeline for Optical Chemical Structure Recognition. Upload a chemical diagram and receive a validated SMILES string along with **InChI, InChIKey, molecular formula, weight, MOL, XYZ, PDB, SELFIES, and more** — plus a clean, re-rendered structure. It is designed to be reproducible, GPU accelerated, and easy to run locally without manual environment configuration.
 
 ## Features
 - **Image to SMILES:** High-accuracy recognition from hand-drawn or published diagrams
+- **Multi-Format Export:** 12+ chemical formats — SMILES (canonical/isomeric), InChI/InChIKey, MOL V2000/V3000, SDF, MOL2, PDB, XYZ, CML, SELFIES, JSON, CSV
+- **Computed Properties:** Molecular formula, weight, exact mass — all derived via RDKit
+- **Batch Processing:** Upload multiple images at once; export as combined SDF, CSV, or JSON
+- **CLI:** Offline batch recognition via `python -m backend.cli predict <images...>`
+- **Paint while Cropping:** Draw or erase pixels directly on the image with a custom brush (color picker, preset swatches, brush size slider, undo/redo) to clean up artifacts or draw connections
 - **GPU Accelerated:** Automatic CUDA detection with graceful fallback to CPU
 - **Robust Preprocessing:** Optional binarization using Gaussian blur and Otsu thresholding for noisy inputs
 - **Validation and Rendering:** RDKit-based SMILES validation and SVG / PNG generation
 - **Zero-Config Setup:** Automated bootstrap script handles venv, dependencies, patching, and model download
-- **Lightweight Web UI:** Single-page interface for drag-and-drop inference
+- **Lightweight Web UI:** Single-page interface for drag-and-drop inference with download buttons and format picker
 
-### Next Update
-- I will try to add paint tool with color picker while croping (can help for better recognition)
 ## Tech Stack
 - **Backend:** FastAPI, Uvicorn
 - **ML Model:** MolScribe 1.1.1 (Swin Transformer backbone)
-- **Chemistry Toolkit:** RDKit 2022.09.5
+- **Chemistry Toolkit:** RDKit 2022.09.5, SELFIES 2.2
 - **Computer Vision:** OpenCV, Pillow
 - **Runtime:** PyTorch 2.0.1 with CUDA 11.8 support
 
@@ -79,32 +82,90 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/` | Serves the web UI |
-| `POST` | `/api/predict` | Accepts an image file and returns SMILES and visualization |
+| `POST` | `/api/predict` | Recognises a structure image; returns full format set |
+| `POST` | `/api/predict/batch` | Recognises multiple images; returns JSON array or SDF/CSV/JSON download |
+| `GET` | `/api/export` | Stateless single-molecule download in any supported format |
+| `GET` | `/api/render/{filename}` | Renders a SMILES to SVG or PNG |
 | `GET` | `/api/health` | Returns model load status and CUDA availability |
 
-Example request:
+### `POST /api/predict`
+Accepts a single image file and returns the complete representation set:
+
 ```bash
-curl -X POST http://localhost:8000/api/predict \
-  -F "file=@aspirin.png"
+curl -X POST http://localhost:8000/api/predict -F "file=@aspirin.png"
 ```
 
-Example response:
 ```json
 {
-  "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
-  "confidence": 0.98,
-  "svg": "<svg>...</svg>"
+  "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+  "smiles_canonical": "CC(=O)Oc1ccccc1C(=O)O",
+  "smiles_isomeric": "CC(=O)Oc1ccccc1C(=O)O",
+  "inchi": "InChI=1S/C9H8O4/c1-6(10)13-8-5-3-2-4-7(8)9(11,12)h2-5H,1H3,(H,11,12)",
+  "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+  "formula": "C9H8O4",
+  "molecular_weight": 180.159,
+  "exact_mass": 180.0423,
+  "molfile": "...",
+  "xyz": "...",
+  "selfies": "[C][C][=Branch1][C][=O][O][C]...",
+  "confidence": 0.896,
+  "valid": true,
+  "atoms": [...],
+  "bonds": [...]
 }
 ```
+
+### `GET /api/export`
+Downloads a single molecule in any format (no model inference required):
+
+```bash
+curl "http://localhost:8000/api/export?smiles=CC(=O)Oc1ccccc1C(=O)O&format=inchi" -o aspirin.inchi
+```
+
+Supported `format` values: `mol`, `sdf`, `inchi`, `inchikey`, `smiles`, `pdb`, `xyz`, `mol2`, `cml`, `selfies`, `json`, `csv`.
+
+### `POST /api/predict/batch`
+Recognises multiple images; returns JSON by default, or a combined download:
+
+```bash
+# JSON array (default)
+curl -X POST http://localhost:8000/api/predict/batch -F "files=@a.png" -F "files=@b.png"
+
+# Combined SDF download
+curl -X POST "http://localhost:8000/api/predict/batch?format=sdf" -F "files=@a.png" -F "files=@b.png" -o batch.sdf
+```
+
+## Supported Output Formats
+
+| Format | MIME Type | Use Case |
+| :--- | :--- | :--- |
+| SMILES (canonical) | `chemical/x-daylight-smiles` | Text representation, PubChem lookup |
+| SMILES (isomeric) | — | Chirality-preserving representation |
+| InChI | `chemical/x-inchi` | IUPAC standard, database unique key |
+| InChIKey | `chemical/x-inchikey` | Compact 27-char identifier |
+| MOL V2000 | `chemical/x-mdl-molfile` | Connection table, ChemDraw compatible |
+| MOL V3000 | — | Extended connection table |
+| SDF | `chemical/x-mdl-sdfile` | Multi-molecule dataset + properties |
+| MOL2 | `chemical/x-mol2` | Tripos format (AutoDock, OpenBabel) |
+| PDB | `chemical/x-pdb` | Protein Data Bank 3D coordinates |
+| XYZ | `chemical/x-xyz` | Simple 3D coordinate file (Gaussian, ORCA) |
+| CML | `chemical/x-cml` | Chemical Markup Language (workflow XML) |
+| SELFIES | `text/plain` | 100% robust SMILES for ML training |
+| JSON / CSV | `application/json` / `text/csv` | Batch data export for scripts and notebooks |
 
 ## Project Structure
 ```
 .
 ├── backend/
-│   └── main.py          # FastAPI application and inference logic
+│   ├── main.py          # FastAPI application and inference endpoints
+│   ├── converters.py    # Pure format-conversion layer (ChemicalRecord, batch writers)
+│   ├── cli.py           # Command-line interface (python -m backend.cli predict ...)
+│   └── __main__.py      # Allows python -m backend
+├── tests/
+│   └── test_formats.py  # Unit tests for converters (pytest, no model required)
 ├── static/
-│   ├── index.html       # Single-page frontend
-│   └── examples/        # Sample images (benzene, aspirin, caffeine)
+│   ├── index.html       # Single-page frontend with download buttons
+│   └── *.png            # Sample images (benzene, aspirin, caffeine)
 ├── run.py               # Automated environment setup and launcher
 ├── run.bat              # Windows wrapper for run.py
 ├── requirements.txt     # Dependency reference
@@ -129,10 +190,10 @@ This configuration has been verified for stability and compatibility with RTX 40
 - **Model download fails:** Manually download `swin_base_char_aux_1m.pth` from the official MolScribe Hugging Face repository and place it in the model cache directory defined in `backend/main.py`.
 
 ## Roadmap
-- [ ] Batch processing for multiple images
-- [ ] Export to MOL and InChI formats
+- [x] Batch processing for multiple images
+- [x] Export to MOL and InChI formats
 - [ ] Docker image for cross-platform deployment
-- [ ] Improved confidence scoring and error highlighting
+- [x] Improved confidence scoring and error highlighting
 
 ## Contributing
 Contributions are welcome. Please open an issue to discuss proposed changes or submit a pull request with a clear description of your improvements.
