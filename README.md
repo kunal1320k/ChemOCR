@@ -166,6 +166,8 @@ curl -X POST "http://localhost:8000/api/predict/batch?format=sdf" -F "files=@a.p
 ## Native C++ Runner (`native/` — MolParser-Mobile-V2)
 For a lightweight, standalone Windows x64 CPU runner without PyTorch or Transformers at runtime, download the prebuilt portable package from [**Releases (`native-v1.0`)**](https://github.com/kunal1320k/ChemOCR/releases/tag/native-v1.0) or see [`native/README.md`](native/README.md) to build from source.
 
+![ChemOCR Native Demo](native/demo.gif)
+
 ### Highlights
 - **Native ONNX Inference:** C++20 encoder + incremental KV-cached decoder using ONNX Runtime (`1.22.0`) and Windows Imaging Component (WIC)
 - **MolParser Studio UI:** Interactive crop, brush/eraser, color picker, zoom/pan, background cleaning, and multi-region structure splitting

@@ -5,6 +5,8 @@ and Windows Imaging Component. A bundled CPython/RDKit worker supplies chemical
 validation, rendering, and exports. No separate Python installation, PyTorch,
 or Transformers is needed to run the distribution.
 
+![MolParser Native Demo](demo.gif)
+
 ## Run
 
 Open `dist/MolParser.exe` and visit http://127.0.0.1:8001.
