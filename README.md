@@ -6,6 +6,8 @@ ChemOCR uses [MolScribe](https://github.com/thomas0809/MolScribe) (Python / PyTo
 
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue) ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C) ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-1.22.0-5B21B6) ![PyTorch 2.0.1](https://img.shields.io/badge/PyTorch-2.0.1%2Bcu118-EE4C2C) ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688) ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
+![ChemOCR Native Demo](native/demo.gif)
+
 ## Editions: Python (MolScribe) vs. Native C++ (MolParser)
 
 | Feature | Python App (Root) | Native C++ Runner (`native/`) |
@@ -165,8 +167,6 @@ curl -X POST "http://localhost:8000/api/predict/batch?format=sdf" -F "files=@a.p
 
 ## Native C++ Runner (`native/` — MolParser-Mobile-V2)
 For a lightweight, standalone Windows x64 CPU runner without PyTorch or Transformers at runtime, download the prebuilt portable package from [**Releases (`native-v1.0`)**](https://github.com/kunal1320k/ChemOCR/releases/tag/native-v1.0) or see [`native/README.md`](native/README.md) to build from source.
-
-![ChemOCR Native Demo](native/demo.gif)
 
 ### Highlights
 - **Native ONNX Inference:** C++20 encoder + incremental KV-cached decoder using ONNX Runtime (`1.22.0`) and Windows Imaging Component (WIC)
