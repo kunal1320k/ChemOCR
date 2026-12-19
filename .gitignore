@@ -17,5 +17,5 @@ env/
 .idea/
 
 # Application downloads/logs
-models/
+/models/
 *.log

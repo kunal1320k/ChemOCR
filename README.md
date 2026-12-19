@@ -2,9 +2,19 @@
 
 Web-based Chemical Structure OCR. Extracts molecular structures from images and converts them to **12+ chemical formats** — SMILES, InChI, InChIKey, MOL V2000/V3000, SDF, MOL2, PDB, XYZ, CML, SELFIES, and JSON — with computed properties and 2D/3D rendering.
 
-ChemOCR uses [MolScribe](https://github.com/thomas0809/MolScribe) for image-to-SMILES prediction and [RDKit](https://www.rdkit.org/) for validation, format conversion, and visualization, served via a FastAPI backend.
+ChemOCR uses [MolScribe](https://github.com/thomas0809/MolScribe) (Python / PyTorch) and [MolParser-Mobile-V2](https://huggingface.co/UniParser/MolParser-Mobile-V2) (Native C++ / ONNX Runtime) for image-to-SMILES prediction, paired with [RDKit](https://www.rdkit.org/) for validation, format conversion, and visualization.
 
-![Python 3.11](https://img.shields.io/badge/python-3.11-blue) ![PyTorch 2.0.1](https://img.shields.io/badge/PyTorch-2.0.1%2Bcu118-EE4C2C) ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688) ![License MIT](https://img.shields.io/badge/license-MIT-green)
+![Python 3.11](https://img.shields.io/badge/python-3.11-blue) ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C) ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-1.22.0-5B21B6) ![PyTorch 2.0.1](https://img.shields.io/badge/PyTorch-2.0.1%2Bcu118-EE4C2C) ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688) ![License MIT](https://img.shields.io/badge/license-MIT-green)
+
+## Editions: Python (MolScribe) vs. Native C++ (MolParser)
+
+| Feature | Python App (Root) | Native C++ Runner (`native/`) |
+| :--- | :--- | :--- |
+| **Model** | MolScribe 1.1.1 (Swin Transformer) | [MolParser-Mobile-V2](https://huggingface.co/UniParser/MolParser-Mobile-V2) (ONNX) |
+| **Inference Runtime** | PyTorch (CUDA GPU or CPU) | C++20 + ONNX Runtime (CPU, float32) |
+| **Setup / Footprint** | Automated `.venv` via `run.py` | Self-contained Windows x64 portable build (~185 MB) |
+| **Web UI** | FastAPI + Cropper/Paint UI (`:8000`) | Embedded `cpp-httplib` + MolParser Studio (`:8001`) |
+| **Extras** | Batch API, CLI, GPU acceleration | Multi-region splitting, ChemDraw CDX/CDXML & clipboard |
 
 ## Overview
 ChemOCR provides an end-to-end pipeline for Optical Chemical Structure Recognition. Upload a chemical diagram and receive a validated SMILES string along with **InChI, InChIKey, molecular formula, weight, MOL, XYZ, PDB, SELFIES, and more** — plus a clean, re-rendered structure. It is designed to be reproducible, GPU accelerated, and easy to run locally without manual environment configuration.
@@ -153,22 +163,56 @@ curl -X POST "http://localhost:8000/api/predict/batch?format=sdf" -F "files=@a.p
 | SELFIES | `text/plain` | 100% robust SMILES for ML training |
 | JSON / CSV | `application/json` / `text/csv` | Batch data export for scripts and notebooks |
 
+## Native C++ Runner (`native/` — MolParser-Mobile-V2)
+For a lightweight, standalone Windows x64 CPU runner without PyTorch or Transformers at runtime, see [`native/README.md`](native/README.md).
+
+### Highlights
+- **Native ONNX Inference:** C++20 encoder + incremental KV-cached decoder using ONNX Runtime (`1.22.0`) and Windows Imaging Component (WIC)
+- **MolParser Studio UI:** Interactive crop, brush/eraser, color picker, zoom/pan, background cleaning, and multi-region structure splitting
+- **Full Chemistry Exports:** Bundled minimal CPython/RDKit worker supporting SMILES, MOL, SDF, InChI, InChIKey, MOL2, PDB, XYZ, CML, SELFIES, JSON, CSV, CDXML, CDX, and ChemDraw clipboard copy
+
+### Build & Run (Windows x64)
+Requires CMake, Ninja, a Windows C++20 compiler, and Python 3.12 with `pip`:
+
+```powershell
+python native/tools/bootstrap_deps.py
+python -m pip install -r native/requirements-chemistry.txt
+$env:MOLPARSER_PACK_PYTHON = (Get-Command python).Source
+.\native\build.ps1
+```
+
+Then start the native server (`http://127.0.0.1:8001`) or run CLI recognition:
+```powershell
+.\native\dist\MolParser.exe
+.\native\dist\MolParser.exe .\native\static\aspirin.png
+```
+
 ## Project Structure
 ```
 .
 ├── backend/
-│   ├── main.py          # FastAPI application and inference endpoints
+│   ├── main.py          # FastAPI application and MolScribe inference endpoints
 │   ├── converters.py    # Pure format-conversion layer (ChemicalRecord, batch writers)
 │   ├── cli.py           # Command-line interface (python -m backend.cli predict ...)
 │   └── __main__.py      # Allows python -m backend
+├── native/              # Standalone C++20 + ONNX Runtime MolParser-Mobile-V2 runner
+│   ├── src/main.cpp     # C++ inference engine, WIC decoder, and HTTP server
+│   ├── models/          # Exported MolParser ONNX graphs (encoder, decoder) & vocab
+│   ├── chemistry/       # Minimal RDKit/SELFIES stdio worker
+│   ├── static/          # MolParser Studio web UI
+│   ├── tools/           # Dependency bootstrap, ONNX export, comparison, & HTTP tests
+│   ├── licenses/        # Third-party and model notices
+│   ├── CMakeLists.txt   # CMake build configuration
+│   ├── build.ps1        # Portable Windows distribution builder
+│   └── README.md        # Detailed native build & verification guide
 ├── tests/
 │   └── test_formats.py  # Unit tests for converters (pytest, no model required)
 ├── static/
-│   ├── index.html       # Single-page frontend with download buttons
+│   ├── index.html       # Single-page frontend for the Python/MolScribe app
 │   └── *.png            # Sample images (benzene, aspirin, caffeine)
-├── run.py               # Automated environment setup and launcher
+├── run.py               # Automated environment setup and launcher (Python app)
 ├── run.bat              # Windows wrapper for run.py
-├── requirements.txt     # Dependency reference
+├── requirements.txt     # Python dependency reference
 └── README.md            # Project documentation
 ```
 
@@ -199,9 +243,11 @@ This configuration has been verified for stability and compatibility with RTX 40
 Contributions are welcome. Please open an issue to discuss proposed changes or submit a pull request with a clear description of your improvements.
 
 ## Acknowledgments
-- MolScribe by Qian et al. for the core recognition model
-- RDKit for cheminformatics utilities
-- PyTorch and FastAPI communities
+- [MolScribe](https://github.com/thomas0809/MolScribe) by Qian et al. for the PyTorch recognition model
+- [UniParser / MolParser-Mobile-V2](https://huggingface.co/UniParser/MolParser-Mobile-V2) by the Uni-Parser Team for the lightweight ONNX-exported model
+- [RDKit](https://www.rdkit.org/) for cheminformatics utilities
+- ONNX Runtime, cpp-httplib, nlohmann/json, PyTorch, and FastAPI communities
 
 ## License
-Distributed under the MIT License. See `LICENSE` for more information.
+- ChemOCR application code is distributed under the MIT License. See `LICENSE` for more information.
+- The `UniParser/MolParser-Mobile-V2` model weights and exported ONNX graphs in `native/models/` are subject to **CC BY-NC-SA 4.0** (non-commercial share-alike; see [`native/licenses/NOTICE.txt`](native/licenses/NOTICE.txt)).

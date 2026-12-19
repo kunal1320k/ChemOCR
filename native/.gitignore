@@ -1,0 +1,7 @@
+.deps/
+build/
+dist/
+chem-runtime/
+*.log
+*.pid
+__pycache__/

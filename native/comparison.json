@@ -1,0 +1,30 @@
+{
+  "matches": 3,
+  "total": 3,
+  "images": [
+    {
+      "image": "aspirin.png",
+      "match": true,
+      "torch_ms": 213.3,
+      "native_ms": 53.2,
+      "reference": "CC(=O)Oc1ccccc1C(=O)O<sep>",
+      "native": "CC(=O)Oc1ccccc1C(=O)O<sep>"
+    },
+    {
+      "image": "benzene.png",
+      "match": true,
+      "torch_ms": 99.3,
+      "native_ms": 37.7,
+      "reference": "c1ccccc1<sep>",
+      "native": "c1ccccc1<sep>"
+    },
+    {
+      "image": "caffeine.png",
+      "match": true,
+      "torch_ms": 253.2,
+      "native_ms": 61.3,
+      "reference": "Cn1c(=O)c2c(ncn2C)n(C)c1=O<sep>",
+      "native": "Cn1c(=O)c2c(ncn2C)n(C)c1=O<sep>"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+MolParser-Mobile-V2 model
+Copyright and attribution belong to the Uni-Parser Team and model authors.
+Source: https://huggingface.co/UniParser/MolParser-Mobile-V2
+Weights licensed CC BY-NC-SA 4.0
+License: https://creativecommons.org/licenses/by-nc-sa/4.0/
+The included ONNX graphs are converted from the original model weights.
+The decoder has been expressed as an incremental inference graph.
+The converted model remains subject to the model's license.
+
+ONNX Runtime, cpp-httplib, and nlohmann/json are distributed under MIT.
+Lucide icons are distributed under ISC.
+See the accompanying license files.
