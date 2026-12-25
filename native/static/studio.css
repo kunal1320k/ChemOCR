@@ -9,7 +9,10 @@
   --rule: #111111;
   --rule-soft: #bcbcb6;
   --grid: #d4d4ce;
-  --err: #b91c1c;
+  --ok: #15623a;
+  --ok-bg: #e6f2eb;
+  --err: #a92020;
+  --err-bg: #f8e8e8;
 }
 
 :root.dark {
@@ -22,7 +25,10 @@
   --rule: #e6e6e0;
   --rule-soft: #3a3a36;
   --grid: #272724;
-  --err: #f87171;
+  --ok: #5cd68d;
+  --ok-bg: #12261a;
+  --err: #f27474;
+  --err-bg: #2b1414;
 }
 
 * {
@@ -227,6 +233,16 @@ h1, h2, h3, p { margin: 0; }
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
+}
+.stamp.valid {
+  border-color: var(--ok);
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+.stamp.invalid {
+  border-color: var(--err);
+  color: var(--err);
+  background: var(--err-bg);
 }
 
 /* ABOUT BLOCK (RIGHT TOP) */

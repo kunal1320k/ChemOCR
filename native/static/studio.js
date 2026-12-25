@@ -89,6 +89,8 @@ function clearResults() {
   $('resultEmpty').hidden = false;
   $('resultEdit').hidden = true;
   $('resultBadge').textContent = 'Waiting';
+  $('resultBadge').classList.remove('valid', 'invalid');
+  $('validity').classList.remove('valid', 'invalid');
   $('render').removeAttribute('src');
   $('resultEmpty').querySelector('strong').textContent = 'Your result will appear here';
   $('resultEmpty').querySelector('p').textContent = 'Recognize an image to review the predicted SMILES and 2D structure.';
@@ -486,8 +488,14 @@ function displayResult() {
   $('confidence').textContent = typeof r.confidence === 'number' ? (r.confidence * 100).toFixed(1) + '%' : '—';
   $('weight').textContent = typeof r.molecular_weight === 'number' ? r.molecular_weight.toFixed(2) + ' g/mol' : '—';
   const unvalidated = r.validation === 'unavailable';
-  $('validity').textContent = unvalidated ? 'Unvalidated' : r.valid ? 'Valid' : 'Needs review';
-  $('resultBadge').textContent = r.complete === false ? 'Incomplete' : unvalidated ? 'Recognized' : r.valid ? 'Complete' : 'Review needed';
+  const vEl = $('validity');
+  vEl.textContent = unvalidated ? 'Unvalidated' : r.valid ? 'Valid' : 'Needs review';
+  vEl.classList.toggle('valid', !unvalidated && !!r.valid);
+  vEl.classList.toggle('invalid', !unvalidated && !r.valid);
+  const rb = $('resultBadge');
+  rb.textContent = r.complete === false ? 'Incomplete' : unvalidated ? 'Recognized' : r.valid ? 'Complete' : 'Review needed';
+  rb.classList.toggle('valid', r.complete !== false && !unvalidated && !!r.valid);
+  rb.classList.toggle('invalid', r.complete === false || (!unvalidated && !r.valid));
   ['copy', 'copyChem', 'copySvg', 'download'].forEach(id => $(id).disabled = !smiles);
   const img = $('render'), msg = $('renderMessage');
   img.hidden = true; msg.hidden = false; msg.textContent = smiles ? 'Loading structure preview…' : 'No structure to render';
