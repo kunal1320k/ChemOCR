@@ -91,6 +91,35 @@ h1, h2, h3, p { margin: 0; }
 .menu-bars i { display: block; width: 100%; height: 1px; background: var(--text); }
 
 .top-right { gap: 18px; font-size: 13px; }
+.page-zoom {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  height: 26px;
+  font-family: Consolas, ui-monospace, monospace;
+  font-size: 11px;
+}
+.page-zoom button {
+  width: 24px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  background: var(--bg);
+  color: var(--text);
+}
+.page-zoom button:first-child { border-right: 1px solid var(--rule); }
+.page-zoom button:last-child { border-left: 1px solid var(--rule); }
+.page-zoom button:not(:disabled):hover { background: var(--text); color: var(--bg); }
+#pageZoomVal {
+  min-width: 42px;
+  text-align: center;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
 .top-link {
   color: var(--text);
   text-decoration: none;
@@ -484,13 +513,11 @@ summary { cursor: pointer; font-size: 12px; color: var(--muted); padding: 2px 0;
 footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
   padding: 10px 20px;
   font-size: 12px;
   color: var(--muted);
 }
-footer a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--text); }
 
 /* IMAGE EDITOR DIALOG — STRICT 0px RADIUS */
 dialog {

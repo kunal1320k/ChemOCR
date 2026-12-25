@@ -35,9 +35,13 @@
     <strong>ChemOCR</strong>
   </div>
   <nav class="top-right" aria-label="Status and controls">
+    <div class="page-zoom" aria-label="Page scale">
+      <button id="pageZoomOut" type="button" aria-label="Zoom out page">−</button>
+      <span id="pageZoomVal">100%</span>
+      <button id="pageZoomIn" type="button" aria-label="Zoom in page">+</button>
+    </div>
     <span id="service" class="status"><i></i> Checking model</span>
     <button id="theme" class="top-link" type="button" aria-label="Toggle color theme">Theme</button>
-    <a class="top-link" href="/docs" target="_blank" rel="noopener">API Docs</a>
   </nav>
 </header>
 
@@ -78,8 +82,8 @@
           </nav>
         </div>
         <div>
-          <p class="meta-label">Local. Fast. Offline.</p>
-          <p>Zero cloud upload. Native C++20 runner with bundled RDKit chemistry worker.</p>
+          <p class="meta-label">Exports:</p>
+          <p class="mono-dim">SMILES, InChI, InChIKey, MOL, SDF, CDX, CDXML, MOL2, PDB, XYZ, CML, SELFIES, JSON, CSV</p>
         </div>
       </div>
     </div>
@@ -87,7 +91,6 @@
     <!-- ROW 2: WORKSPACE HEADERS (locked to exact shared horizontal rule) -->
     <div class="col-left band-head work-head">
       <span>01 / Image Preparation:</span>
-      <span id="imageBadge" class="stamp">No image</span>
     </div>
     <div class="band-head work-head">
       <span>02 / Recognition Result:</span>
@@ -232,9 +235,7 @@
   </section>
 
   <footer>
-    <span>(Local CPU Inference)</span>
-    <span class="footer-mid">ChemOCR® — Optical Chemical Structure Recognition</span>
-    <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+    <span>ChemOCR® — Optical Chemical Structure Recognition</span>
   </footer>
 </main>
 

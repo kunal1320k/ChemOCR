@@ -23,8 +23,25 @@ function theme(dark) {
 }
 let savedTheme;
 try { savedTheme = localStorage.getItem('molparser-theme'); } catch {}
-theme(savedTheme ? savedTheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+theme(savedTheme === 'dark');
 $('theme').onclick = () => theme(!document.documentElement.classList.contains('dark'));
+
+let pageZoom = 100;
+try {
+  const z = parseInt(localStorage.getItem('molparser-page-zoom'), 10);
+  if (z >= 70 && z <= 150) pageZoom = z;
+} catch {}
+function applyPageZoom(z) {
+  pageZoom = Math.min(150, Math.max(70, z));
+  document.documentElement.style.zoom = (pageZoom / 100).toString();
+  if ($('pageZoomVal')) $('pageZoomVal').textContent = pageZoom + '%';
+  if ($('pageZoomOut')) $('pageZoomOut').disabled = pageZoom <= 70;
+  if ($('pageZoomIn')) $('pageZoomIn').disabled = pageZoom >= 150;
+  try { localStorage.setItem('molparser-page-zoom', String(pageZoom)); } catch {}
+}
+if ($('pageZoomOut')) $('pageZoomOut').onclick = () => applyPageZoom(pageZoom - 10);
+if ($('pageZoomIn')) $('pageZoomIn').onclick = () => applyPageZoom(pageZoom + 10);
+applyPageZoom(pageZoom);
 
 async function health() {
   if (local) {
@@ -370,7 +387,7 @@ $('saveEdit').onclick = async () => {
     app.file = new File([blob], 'prepared-image.png', {type: 'image/png'});
     app.url = URL.createObjectURL(blob);
     $('preview').src = app.url; $('preview').hidden = false; $('dropEmpty').hidden = true;
-    $('imageBadge').textContent = 'Prepared';
+    if ($('imageBadge')) $('imageBadge').textContent = 'Prepared';
     $('imageInfo').textContent = canvas.width + ' × ' + canvas.height + ' px · ' + (blob.size/1024).toFixed(0) + ' KB';
     $('imageInfo').hidden = false;
     $('editImage').disabled = false; $('replace').hidden = false;
