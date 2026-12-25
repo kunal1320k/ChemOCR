@@ -26,7 +26,7 @@ try { savedTheme = localStorage.getItem('molparser-theme'); } catch {}
 theme(savedTheme === 'dark');
 $('theme').onclick = () => theme(!document.documentElement.classList.contains('dark'));
 
-let pageZoom = 100;
+let pageZoom = 110;
 try {
   const z = parseInt(localStorage.getItem('molparser-page-zoom'), 10);
   if (z >= 70 && z <= 150) pageZoom = z;
