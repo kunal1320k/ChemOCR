@@ -175,12 +175,26 @@ function tool(name) {
   drawSelection();
 }
 ['Crop', 'Paint', 'Pan'].forEach(t => $('tool' + t).onclick = () => tool(t.toLowerCase()));
+function updateBrushPreview() {
+  const size = Number($('size').value);
+  const color = $('color').value;
+  $('sizeValue').textContent = size + ' px';
+  const dot = $('sizeDot');
+  if (dot) {
+    const previewSize = Math.max(2, Math.min(30, size * 0.5));
+    dot.style.width = dot.style.height = previewSize + 'px';
+    dot.style.background = color;
+    dot.style.borderColor = '#000000';
+  }
+  $('brushCursor').style.setProperty('--brush-fill', color);
+}
 function brushColor(color) {
   $('color').value = color;
   $('hexColor').value = color.toUpperCase();
   $('hexColor').setCustomValidity('');
   $('eraser').setAttribute('aria-pressed', String(color.toLowerCase() === '#ffffff'));
   $('eraser').classList.toggle('selected', color.toLowerCase() === '#ffffff');
+  updateBrushPreview();
 }
 $('black').onclick = () => brushColor('#000000');
 $('white').onclick = $('eraser').onclick = () => brushColor('#ffffff');
@@ -199,7 +213,7 @@ function pickingColor(active) {
   if (active) $('brushCursor').hidden = true;
 }
 $('pickColor').onclick = () => pickingColor(!edit.picking);
-$('size').oninput = () => $('sizeValue').textContent = $('size').value + ' px';
+$('size').oninput = updateBrushPreview;
 function brushCursor(e) {
   const cursor = $('brushCursor');
   if (edit.tool !== 'paint' || edit.picking || spaceDown || edit.gesture?.mode === 'pan') {
@@ -209,18 +223,20 @@ function brushCursor(e) {
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
     cursor.hidden = true; return;
   }
-  const color = parseInt($('color').value.slice(1), 16);
-  const inverse = (0xffffff ^ color).toString(16).padStart(6, '0');
-  const diameter = Math.max(5, Number($('size').value) * r.width / canvas.width);
-  cursor.style.setProperty('--brush-outline', '#' + inverse);
+  const p = point(e);
+  const diameter = Math.max(4, Number($('size').value) * edit.zoom);
+  cursor.style.setProperty('--brush-fill', $('color').value);
+  cursor.style.background = $('color').value;
   cursor.style.width = cursor.style.height = diameter + 'px';
-  cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
+  cursor.style.left = (p.x * edit.zoom) + 'px';
+  cursor.style.top = (p.y * edit.zoom) + 'px';
   cursor.hidden = false;
 }
 overlay.addEventListener('pointerenter', brushCursor);
 overlay.addEventListener('pointerleave', () => $('brushCursor').hidden = true);
 overlay.addEventListener('pointermove', brushCursor);
 overlay.addEventListener('pointerdown', brushCursor);
+updateBrushPreview();
 function drawSelection() {
   ink.clearRect(0, 0, overlay.width, overlay.height);
   const s = edit.selection;
@@ -397,6 +413,28 @@ $('saveEdit').onclick = async () => {
   } finally { $('saveEdit').disabled = false; }
 };
 $('editImage').onclick = $('editResult').onclick = () => { if (app.file) openEditor(app.file); };
+if ($('pasteImage')) {
+  $('pasteImage').onclick = async () => {
+    try {
+      if (!navigator.clipboard?.read) {
+        notice('Click the page and press Ctrl + V to paste an image.', true);
+        return;
+      }
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find(t => t.startsWith('image/'));
+        if (type) {
+          const blob = await item.getType(type);
+          openEditor(new File([blob], 'pasted-image.' + (type.split('/')[1] || 'png'), {type}));
+          return;
+        }
+      }
+      notice('No image found in clipboard. Copy an image first.', true);
+    } catch {
+      notice('Clipboard read was blocked. Press Ctrl + V to paste an image.', true);
+    }
+  };
+}
 $('drop').onclick = () => $('file').click();
 $('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
 $('replace').onclick = () => $('file').click();
