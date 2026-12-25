@@ -130,6 +130,7 @@ function sizeStage() {
   stage.style.width = canvas.width * edit.zoom + 'px';
   stage.style.height = canvas.height * edit.zoom + 'px';
   $('zoomValue').textContent = Math.round(edit.zoom * 100) + '%';
+  if (typeof updateBrushPreview === 'function') updateBrushPreview();
 }
 function fit() {
   edit.zoom = Math.min(2, Math.max(.02, Math.min((viewport.clientWidth - 24) / canvas.width, (viewport.clientHeight - 24) / canvas.height)));
@@ -175,18 +176,24 @@ function tool(name) {
   drawSelection();
 }
 ['Crop', 'Paint', 'Pan'].forEach(t => $('tool' + t).onclick = () => tool(t.toLowerCase()));
+function brushDiameterPx() {
+  return Math.max(4, Number($('size').value) * edit.zoom);
+}
 function updateBrushPreview() {
   const size = Number($('size').value);
   const color = $('color').value;
+  const diameter = brushDiameterPx();
   $('sizeValue').textContent = size + ' px';
   const dot = $('sizeDot');
   if (dot) {
-    const previewSize = Math.max(2, Math.min(30, size * 0.5));
-    dot.style.width = dot.style.height = previewSize + 'px';
+    dot.style.width = dot.style.height = diameter + 'px';
     dot.style.background = color;
     dot.style.borderColor = '#000000';
   }
-  $('brushCursor').style.setProperty('--brush-fill', color);
+  const cursor = $('brushCursor');
+  cursor.style.setProperty('--brush-fill', color);
+  cursor.style.background = color;
+  cursor.style.width = cursor.style.height = diameter + 'px';
 }
 function brushColor(color) {
   $('color').value = color;
@@ -224,7 +231,7 @@ function brushCursor(e) {
     cursor.hidden = true; return;
   }
   const p = point(e);
-  const diameter = Math.max(4, Number($('size').value) * edit.zoom);
+  const diameter = brushDiameterPx();
   cursor.style.setProperty('--brush-fill', $('color').value);
   cursor.style.background = $('color').value;
   cursor.style.width = cursor.style.height = diameter + 'px';

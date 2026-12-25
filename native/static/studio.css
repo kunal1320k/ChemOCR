@@ -600,21 +600,24 @@ input[type=range]::-webkit-slider-thumb {
   color: var(--text);
 }
 .size-preview {
-  width: 34px;
-  height: 34px;
-  display: inline-grid;
-  place-items: center;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--rule);
   background: #ffffff;
+  overflow: hidden;
   flex: none;
 }
 #sizeDot {
   display: block;
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: #000000;
-  border: 1px solid #000000;
+  border: 1.5px solid #000000;
 }
 #hexColor {
   width: 78px;
