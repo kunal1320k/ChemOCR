@@ -479,9 +479,38 @@ $('convert').onclick = async () => {
     }
   }
 };
+function fallbackCopyText(value) {
+  const ta = document.createElement('textarea');
+  ta.value = value;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.append(ta);
+  ta.select();
+  ta.setSelectionRange(0, value.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  ta.remove();
+  return ok;
+}
 async function copyText(value, label) {
-  try { await navigator.clipboard.writeText(value); notice(label + ' copied.'); }
-  catch { notice('Clipboard access is unavailable in this browser.', true); }
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      notice(label + ' copied.');
+      return;
+    }
+  } catch {}
+  if (fallbackCopyText(value)) {
+    notice(label + ' copied.');
+    return;
+  }
+  try {
+    const r = await fetch('/api/clipboard', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: value})});
+    const data = await r.json();
+    if (r.ok && data.ok) { notice(label + ' copied.'); return; }
+  } catch {}
+  notice('Clipboard access is unavailable in this browser.', true);
 }
 $('copy').onclick = () => { if (current()?.smiles) copyText(current().smiles, 'SMILES'); };
 $('copyChem').onclick = async () => {
@@ -496,11 +525,13 @@ $('copyChem').onclick = async () => {
 };
 $('copySvg').onclick = async () => {
   if (!current()?.smiles) return;
+  let svgText = '';
   try {
     const r = await fetch('/api/render/structure.svg?smiles=' + encodeURIComponent(current().smiles));
     if (!r.ok) throw new Error();
-    await copyText(await r.text(), 'SVG');
-  } catch { notice('Could not retrieve the SVG preview.', true); }
+    svgText = await r.text();
+  } catch { notice('Could not retrieve the SVG preview.', true); return; }
+  await copyText(svgText, 'SVG');
 };
 $('download').onclick = async () => {
   if (!current()?.smiles) return;

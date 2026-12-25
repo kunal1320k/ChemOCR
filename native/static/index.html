@@ -19,8 +19,8 @@
   <symbol id="brush" viewBox="0 0 24 24"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.07M7.34 14.34a3.32 3.32 0 0 1 4.7 4.7c-1.7 1.7-4.34 1.04-6.04 1.04-1.14 0-2.1.48-3 1.92.08-2.48.3-5.82 2.1-7.66a3.32 3.32 0 0 1 2.24-1.02z"/></symbol>
   <symbol id="hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v4-6a2 2 0 0 0-4 0v6-4a2 2 0 0 0-4 0v8l-1.5-1.5a2.1 2.1 0 0 0-3 3l4.2 5.1A7 7 0 0 0 11 23h2a8 8 0 0 0 8-8v-4a2 2 0 0 0-3 0z"/></symbol>
   <symbol id="spark" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></symbol>
-  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
-  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+  <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="undo-icon" viewBox="0 0 24 24"><path d="m9 14-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
   <symbol id="redo-icon" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12h3"/></symbol>
@@ -68,8 +68,8 @@
           <details id="rawDetails" hidden><summary>Extended model output</summary><textarea id="rawOutput" readonly rows="4" aria-label="Extended model output"></textarea></details>
           <div class="metrics"><div><small>Formula</small><strong id="formula">—</strong></div><div><small>Confidence</small><strong id="confidence">—</strong></div><div><small>Mol. weight</small><strong id="weight">—</strong></div></div>
           <p id="timing" class="hint"></p>
-          <div class="result-actions"><button id="copy" class="secondary"><svg><use href="#copy"/></svg> Copy SMILES</button><button id="copyChem" class="secondary">Copy for ChemDraw</button><button id="copySvg" class="quiet">Copy SVG</button></div>
-          <div class="export"><select id="format" aria-label="Export format"><option value="mol">MOL</option><option value="cdx">CDX</option><option value="cdxml">CDXML</option><option value="sdf">SDF</option><option value="inchi">InChI</option><option value="inchikey">InChIKey</option><option value="smiles">SMILES</option><option value="pdb">PDB</option><option value="xyz">XYZ</option><option value="mol2">MOL2</option><option value="cml">CML</option><option value="selfies">SELFIES</option><option value="json">JSON</option><option value="csv">CSV</option></select><button id="download" class="secondary"><svg><use href="#download"/></svg> Download</button></div>
+          <div class="result-actions"><button id="copy" class="secondary"><svg><use href="#copy-icon"/></svg> Copy SMILES</button><button id="copyChem" class="secondary">Copy for ChemDraw</button><button id="copySvg" class="quiet">Copy SVG</button></div>
+          <div class="export"><select id="format" aria-label="Export format"><option value="mol">MOL</option><option value="cdx">CDX</option><option value="cdxml">CDXML</option><option value="sdf">SDF</option><option value="inchi">InChI</option><option value="inchikey">InChIKey</option><option value="smiles">SMILES</option><option value="pdb">PDB</option><option value="xyz">XYZ</option><option value="mol2">MOL2</option><option value="cml">CML</option><option value="selfies">SELFIES</option><option value="json">JSON</option><option value="csv">CSV</option></select><button id="download" class="secondary"><svg><use href="#download-icon"/></svg> Download</button></div>
         </div>
       </div>
       <div id="resultEdit" class="result-edit" hidden><div><strong>Need to correct the image?</strong><small>Reopen the same prepared image and recognize it again.</small></div><button id="editResult" class="secondary"><svg><use href="#edit"/></svg> Edit again</button></div>

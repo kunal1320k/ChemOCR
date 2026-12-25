@@ -384,16 +384,16 @@ std::wstring wide(const std::string& s) {
     MultiByteToWideChar(CP_UTF8,0,s.data(),static_cast<int>(s.size()),out.data(),n);
     return out;
 }
-void set_clipboard(const json& payload) {
-    std::wstring mol=wide(payload.at("molfile").get<std::string>());
-    mol.push_back(L'\0');
-    std::string molbytes=payload.at("molfile").get<std::string>();molbytes.push_back('\0');
-    std::string cdx=payload.contains("cdx")?unbase64(payload["cdx"].get<std::string>()):std::string();
+std::mutex clipboard_mutex;
+template<class Fn>
+void with_windows_clipboard(Fn&& fill) {
+    std::lock_guard<std::mutex> lock(clipboard_mutex);
     HWND owner=CreateWindowExW(0,L"STATIC",L"MolParser",WS_POPUP,0,0,0,0,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
     bool opened=false;
     for(int i=0;i<20 && !opened;++i) {opened=OpenClipboard(owner);if(!opened) Sleep(50);}
     if(!opened) {if(owner)DestroyWindow(owner);throw std::runtime_error("Clipboard is busy.");}
     auto put=[](UINT format,const void* data,size_t size) {
+        if(!format) return false;
         HGLOBAL h=GlobalAlloc(GMEM_MOVEABLE,size);
         if(!h) return false;
         void* p=GlobalLock(h);
@@ -403,13 +403,29 @@ void set_clipboard(const json& payload) {
         return true;
     };
     EmptyClipboard();
-    bool ok=put(CF_UNICODETEXT,mol.data(),mol.size()*sizeof(wchar_t));
-    if(!cdx.empty()) {
-        put(RegisterClipboardFormatW(L"ChemDraw Interchange Format"),cdx.data(),cdx.size());
-        put(RegisterClipboardFormatW(L"MDL Molfile"),molbytes.data(),molbytes.size());
-    }
+    bool ok=fill(put);
     CloseClipboard();if(owner)DestroyWindow(owner);
     if(!ok) throw std::runtime_error("Could not write to the clipboard.");
+}
+void set_clipboard_text(const std::string& text) {
+    std::wstring w=wide(text);w.push_back(L'\0');
+    with_windows_clipboard([&](auto& put) {
+        return put(CF_UNICODETEXT,w.data(),w.size()*sizeof(wchar_t));
+    });
+}
+void set_clipboard(const json& payload) {
+    std::wstring mol=wide(payload.at("molfile").get<std::string>());
+    mol.push_back(L'\0');
+    std::string molbytes=payload.at("molfile").get<std::string>();molbytes.push_back('\0');
+    std::string cdx=payload.contains("cdx")?unbase64(payload["cdx"].get<std::string>()):std::string();
+    with_windows_clipboard([&](auto& put) {
+        bool ok=put(CF_UNICODETEXT,mol.data(),mol.size()*sizeof(wchar_t));
+        if(!cdx.empty()) {
+            put(RegisterClipboardFormatW(L"ChemDraw Interchange Format"),cdx.data(),cdx.size());
+            put(RegisterClipboardFormatW(L"MDL Molfile"),molbytes.data(),molbytes.size());
+        }
+        return ok;
+    });
 }
 int main(int argc,char** argv) {
     try {
@@ -478,8 +494,13 @@ int main(int argc,char** argv) {
         });
         server.Post("/api/clipboard",[&](const httplib::Request& req,httplib::Response& res){
             try {
-                if(!chemistry.ready) throw std::runtime_error("Chemistry component is unavailable.");
                 auto body=json::parse(req.body);
+                if(body.contains("text") && body["text"].is_string()) {
+                    set_clipboard_text(body["text"].get<std::string>());
+                    res.set_content(json{{"ok",true}}.dump(),"application/json");
+                    return;
+                }
+                if(!chemistry.ready) throw std::runtime_error("Chemistry component is unavailable.");
                 body["op"]="clipboard";
                 auto payload=chemistry.call(body);
                 set_clipboard(payload);
