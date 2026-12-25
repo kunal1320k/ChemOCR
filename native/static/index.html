@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MolParser Studio</title>
+  <title>ChemOCR — MolParser Studio</title>
   <script>const assetBase = document.createElement('base'); assetBase.href = location.protocol === 'file:' ? './' : '/static/'; document.head.append(assetBase);</script>
   <link rel="stylesheet" href="studio.css">
   <script src="sample-data.js" defer></script>
@@ -19,7 +19,7 @@
   <symbol id="brush" viewBox="0 0 24 24"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.07M7.34 14.34a3.32 3.32 0 0 1 4.7 4.7c-1.7 1.7-4.34 1.04-6.04 1.04-1.14 0-2.1.48-3 1.92.08-2.48.3-5.82 2.1-7.66a3.32 3.32 0 0 1 2.24-1.02z"/></symbol>
   <symbol id="hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v4-6a2 2 0 0 0-4 0v6-4a2 2 0 0 0-4 0v8l-1.5-1.5a2.1 2.1 0 0 0-3 3l4.2 5.1A7 7 0 0 0 11 23h2a8 8 0 0 0 8-8v-4a2 2 0 0 0-3 0z"/></symbol>
   <symbol id="spark" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></symbol>
-  <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13"/><path d="M16 8V5H5v11h3"/></symbol>
   <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="undo-icon" viewBox="0 0 24 24"><path d="m9 14-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
@@ -28,83 +28,272 @@
   <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
   <symbol id="pipette" viewBox="0 0 24 24"><path d="m2 22 1-5L14 6l4 4L7 21l-5 1zm12-16 3-3a3 3 0 0 1 4 4l-3 3M11 9l4 4"/></symbol>
 </svg>
+
 <header class="topbar">
-  <div class="brand"><span class="brandmark"><svg><use href="#hex"/></svg></span><div><strong>MolParser</strong><span class="brand-sub">Studio</span></div></div>
-  <div class="top-right"><span id="service" class="status"><i></i> Checking model</span><button id="theme" class="quiet" type="button" aria-label="Toggle color theme"><svg><use href="#sun"/></svg> <span>Theme</span></button></div>
-</header>
-<main class="shell">
-  <div class="intro"><div><div class="eyebrow">CHEMICAL IMAGE RECOGNITION</div><h1>Structure workspace</h1><p>Prepare an image, recognize its structure, and review the output.</p></div></div>
-  <nav class="steps" aria-label="Workflow">
-    <div class="step active" id="step1"><b>01</b><span>Prepare image</span></div><span class="step-line"></span>
-    <div class="step" id="step2"><b>02</b><span>Recognize</span></div><span class="step-line"></span>
-    <div class="step" id="step3"><b>03</b><span>Review & export</span></div>
+  <div class="brand">
+    <span class="menu-bars" aria-hidden="true"><i></i><i></i></span>
+    <strong>ChemOCR</strong>
+  </div>
+  <nav class="top-right" aria-label="Status and controls">
+    <span id="service" class="status"><i></i> Checking model</span>
+    <button id="theme" class="top-link" type="button" aria-label="Toggle color theme">Theme</button>
+    <a class="top-link" href="/docs" target="_blank" rel="noopener">API Docs</a>
   </nav>
+</header>
+
+<main class="page">
   <div id="notice" class="notice" role="status" hidden></div>
-  <div class="workspace">
-    <section class="panel input-panel">
-      <div class="panel-head"><div><div class="eyebrow">INPUT</div><h2>Image preparation</h2></div><span id="imageBadge" class="pill">No image</span></div>
-      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose or drop an image">
-        <div id="dropEmpty" class="drop-empty"><span class="upload-icon"><svg><use href="#upload"/></svg></span><strong>Drop an image here</strong><span>or paste an image with Ctrl + V</span><span class="browse">Browse files</span><small>PNG, JPG, WebP or other browser-supported images</small></div>
-        <img id="preview" alt="Prepared structure image" hidden>
+
+  <div class="grid-frame">
+    <!-- ROW 1: HERO & ABOUT (locked to exact shared horizontal rule) -->
+    <div class="col-left hero-block">
+      <div class="wordmark-row">
+        <h1 class="wordmark">OCR</h1>
+        <svg class="benzene-mark" viewBox="0 0 120 120" aria-hidden="true">
+          <polygon points="35,10 85,10 73,28 47,28"/>
+          <polygon points="90,14 115,57 93,57 78,31"/>
+          <polygon points="115,63 90,106 78,89 93,63"/>
+          <polygon points="85,110 35,110 47,92 73,92"/>
+          <polygon points="30,106 5,63 27,63 42,89"/>
+          <polygon points="5,57 30,14 42,31 27,57"/>
+        </svg>
       </div>
-      <input id="file" type="file" accept="image/*" hidden>
-      <div id="imageInfo" class="image-info" hidden></div>
-      <div class="input-actions"><button id="editImage" class="secondary" disabled><svg><use href="#edit"/></svg> Edit image</button><button id="replace" class="quiet" hidden>Replace image</button></div>
-      <div class="divider"></div>
-      <h3>Recognition settings</h3>
-      <label class="setting"><span><strong>Clean background</strong><small>Remove background shading before recognition.</small></span><input id="clean" type="checkbox" checked></label>
-      <label class="setting"><span><strong>Split structures</strong><small>Recognize separate structures in one image.</small></span><input id="split" type="checkbox"></label>
-      <div class="convert-row"><button id="convert" class="primary" disabled><svg><use href="#spark"/></svg> Recognize structure</button><button id="cancelRun" class="secondary" hidden>Cancel</button></div>
-      <p id="runHint" class="hint">Add an image to begin.</p>
-    </section>
-    <section class="panel result-panel">
-      <div class="panel-head"><div><div class="eyebrow">OUTPUT</div><h2>Recognition result</h2></div><span id="resultBadge" class="pill">Waiting</span></div>
-      <div id="resultEmpty" class="result-empty"><span class="empty-icon"><svg><use href="#hex"/></svg></span><strong>Your result will appear here</strong><p>Recognize an image to review the predicted SMILES and 2D structure.</p></div>
-      <div id="resultContent" hidden>
-        <div id="partWrap" class="part-wrap" hidden><label for="partSelect">Structure</label><select id="partSelect"></select></div>
-        <div class="render-area"><img id="render" alt="Predicted 2D molecular structure" hidden><span id="renderMessage">Loading structure preview…</span></div>
-        <div class="result-section"><div class="section-line"><h3>Predicted SMILES</h3><span id="validity" class="pill"></span></div>
-          <textarea id="smiles" readonly rows="3" aria-label="Predicted SMILES"></textarea>
-          <details id="rawDetails" hidden><summary>Extended model output</summary><textarea id="rawOutput" readonly rows="4" aria-label="Extended model output"></textarea></details>
-          <div class="metrics"><div><small>Formula</small><strong id="formula">—</strong></div><div><small>Confidence</small><strong id="confidence">—</strong></div><div><small>Mol. weight</small><strong id="weight">—</strong></div></div>
-          <p id="timing" class="hint"></p>
-          <div class="result-actions"><button id="copy" class="secondary"><svg><use href="#copy-icon"/></svg> Copy SMILES</button><button id="copyChem" class="secondary">Copy for ChemDraw</button><button id="copySvg" class="quiet">Copy SVG</button></div>
-          <div class="export"><select id="format" aria-label="Export format"><option value="mol">MOL</option><option value="cdx">CDX</option><option value="cdxml">CDXML</option><option value="sdf">SDF</option><option value="inchi">InChI</option><option value="inchikey">InChIKey</option><option value="smiles">SMILES</option><option value="pdb">PDB</option><option value="xyz">XYZ</option><option value="mol2">MOL2</option><option value="cml">CML</option><option value="selfies">SELFIES</option><option value="json">JSON</option><option value="csv">CSV</option></select><button id="download" class="secondary"><svg><use href="#download-icon"/></svg> Download</button></div>
+      <p class="wordmark-sub">ChemOCR® by MolParser-Mobile-V2</p>
+    </div>
+
+    <div class="about-col">
+      <div class="band-head">
+        <span>About ChemOCR:</span>
+        <span class="mono-dim">©2026</span>
+      </div>
+      <div class="about-grid">
+        <div>
+          <p class="meta-label">Pipeline:</p>
+          <p>MolParser-Mobile-V2 (ONNX CPU)</p>
+          <p class="meta-label meta-gap">Workflow:</p>
+          <nav class="steps" aria-label="Workflow">
+            <div class="step active" id="step1"><b>01</b><span>Prepare image</span></div>
+            <div class="step" id="step2"><b>02</b><span>Recognize</span></div>
+            <div class="step" id="step3"><b>03</b><span>Review &amp; export</span></div>
+          </nav>
+        </div>
+        <div>
+          <p class="meta-label">Local. Fast. Offline.</p>
+          <p>Zero cloud upload. Native C++20 runner with bundled RDKit chemistry worker.</p>
         </div>
       </div>
-      <div id="resultEdit" class="result-edit" hidden><div><strong>Need to correct the image?</strong><small>Reopen the same prepared image and recognize it again.</small></div><button id="editResult" class="secondary"><svg><use href="#edit"/></svg> Edit again</button></div>
+    </div>
+
+    <!-- ROW 2: WORKSPACE HEADERS (locked to exact shared horizontal rule) -->
+    <div class="col-left band-head work-head">
+      <span>01 / Image Preparation:</span>
+      <span id="imageBadge" class="stamp">No image</span>
+    </div>
+    <div class="band-head work-head">
+      <span>02 / Recognition Result:</span>
+      <span id="resultBadge" class="stamp">Waiting</span>
+    </div>
+
+    <!-- ROW 3: INPUT & OUTPUT PANELS -->
+    <section class="col col-left work-body">
+      <div class="input-body">
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose or drop an image">
+          <div id="dropEmpty" class="drop-empty">
+            <span class="upload-icon"><svg><use href="#upload"/></svg></span>
+            <strong>Drop structure image here</strong>
+            <span>or paste from clipboard (Ctrl + V)</span>
+            <span class="browse">Browse files</span>
+            <small>PNG / JPG / WebP — up to 10 MB</small>
+          </div>
+          <img id="preview" alt="Prepared structure image" hidden>
+        </div>
+        <input id="file" type="file" accept="image/*" hidden>
+
+        <div class="meta-action-row">
+          <div id="imageInfo" class="image-info" hidden></div>
+          <div class="input-actions">
+            <button id="editImage" class="btn-outline" disabled><svg><use href="#edit"/></svg> Edit image</button>
+            <button id="replace" class="btn-link" hidden>Replace image</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="band-head">
+        <span>Recognition Settings:</span>
+        <span class="mono-dim">CPU / ONNX</span>
+      </div>
+
+      <div class="settings-list">
+        <label class="setting">
+          <span><strong>Clean background</strong><small>Remove background shading before inference.</small></span>
+          <input id="clean" type="checkbox" checked>
+        </label>
+        <label class="setting">
+          <span><strong>Split structures</strong><small>Detect and recognize multiple molecules in one image.</small></span>
+          <input id="split" type="checkbox">
+        </label>
+      </div>
+
+      <div class="convert-block">
+        <div class="convert-row">
+          <button id="convert" class="btn-solid" disabled>Recognize structure</button>
+          <button id="cancelRun" class="btn-outline" hidden>Cancel</button>
+        </div>
+        <p id="runHint" class="hint">Add an image to begin.</p>
+      </div>
+    </section>
+
+    <section class="col col-right work-body">
+      <div class="result-body">
+        <div id="resultEmpty" class="result-empty">
+          <strong>Output appears here</strong>
+          <p>Load a diagram or pick a sample below to extract SMILES, metrics, 2D structure, and 14 export formats.</p>
+        </div>
+
+        <div id="resultContent" hidden>
+          <div id="partWrap" class="part-wrap" hidden>
+            <label for="partSelect">Structure</label>
+            <select id="partSelect"></select>
+          </div>
+
+          <div class="render-area">
+            <img id="render" alt="Predicted 2D molecular structure" hidden>
+            <span id="renderMessage">Loading structure preview…</span>
+          </div>
+
+          <div class="result-section">
+            <div class="section-line">
+              <h3>03 / Predicted SMILES</h3>
+              <span id="validity" class="stamp"></span>
+            </div>
+            <textarea id="smiles" readonly rows="2" aria-label="Predicted SMILES"></textarea>
+            <details id="rawDetails" hidden>
+              <summary>Extended model output</summary>
+              <textarea id="rawOutput" readonly rows="3" aria-label="Extended model output"></textarea>
+            </details>
+
+            <div class="metrics">
+              <div><small>Formula</small><strong id="formula">—</strong></div>
+              <div><small>Confidence</small><strong id="confidence">—</strong></div>
+              <div><small>Mol. weight</small><strong id="weight">—</strong></div>
+            </div>
+
+            <div class="result-actions">
+              <button id="copy" class="btn-outline"><svg><use href="#copy-icon"/></svg> Copy SMILES</button>
+              <button id="copyChem" class="btn-outline">Copy for ChemDraw</button>
+              <button id="copySvg" class="btn-link">Copy SVG</button>
+              <span id="timing" class="timing-tag"></span>
+            </div>
+
+            <div class="export">
+              <select id="format" aria-label="Export format">
+                <option value="mol">MOL</option>
+                <option value="cdx">CDX</option>
+                <option value="cdxml">CDXML</option>
+                <option value="sdf">SDF</option>
+                <option value="inchi">InChI</option>
+                <option value="inchikey">InChIKey</option>
+                <option value="smiles">SMILES</option>
+                <option value="pdb">PDB</option>
+                <option value="xyz">XYZ</option>
+                <option value="mol2">MOL2</option>
+                <option value="cml">CML</option>
+                <option value="selfies">SELFIES</option>
+                <option value="json">JSON</option>
+                <option value="csv">CSV</option>
+              </select>
+              <button id="download" class="btn-solid"><svg><use href="#download-icon"/></svg> Download</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="resultEdit" class="result-edit" hidden>
+          <div>
+            <strong>Need to adjust the input?</strong>
+            <small>Reopen the prepared image in the editor and run again.</small>
+          </div>
+          <button id="editResult" class="btn-outline"><svg><use href="#edit"/></svg> Edit again</button>
+        </div>
+      </div>
     </section>
   </div>
-  <section class="samples"><div><div class="eyebrow">TRY A SAMPLE</div><p>Explore with an example image</p></div><div class="sample-list">
-    <button data-sample="aspirin"><img src="aspirin.png" alt=""> Aspirin</button>
-    <button data-sample="benzene"><img src="benzene.png" alt=""> Benzene</button>
-    <button data-sample="caffeine"><img src="caffeine.png" alt=""> Caffeine</button>
-  </div></section>
-  <footer>MolParser Studio <span>Image recognition workspace</span><a href="/docs" target="_blank" rel="noopener">API docs ↗</a></footer>
+
+  <!-- BOTTOM SAMPLE STRIP -->
+  <section class="samples">
+    <div class="samples-label">
+      <span class="meta-label">Samples:</span>
+      <p>Load an example structure</p>
+    </div>
+    <div class="sample-list">
+      <button data-sample="aspirin"><img src="aspirin.png" alt=""><span>01 Aspirin</span></button>
+      <button data-sample="benzene"><img src="benzene.png" alt=""><span>02 Benzene</span></button>
+      <button data-sample="caffeine"><img src="caffeine.png" alt=""><span>03 Caffeine</span></button>
+    </div>
+  </section>
+
+  <footer>
+    <span>(Local CPU Inference)</span>
+    <span class="footer-mid">ChemOCR® — Optical Chemical Structure Recognition</span>
+    <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+  </footer>
 </main>
+
 <dialog id="editor">
-  <div class="editor-head"><div><div class="eyebrow">IMAGE EDITOR</div><h2>Prepare your image</h2></div><button id="closeEditor" class="quiet" aria-label="Cancel editing"><svg><use href="#close"/></svg></button></div>
+  <div class="editor-head">
+    <div>
+      <div class="meta-label">IMAGE EDITOR</div>
+      <h2>Prepare your image</h2>
+    </div>
+    <button id="closeEditor" class="btn-outline" aria-label="Cancel editing"><svg><use href="#close"/></svg></button>
+  </div>
   <div class="toolbar">
     <div class="tool-group" aria-label="Editing tools">
       <button id="toolCrop" class="tool selected"><svg><use href="#crop"/></svg> Crop</button>
       <button id="toolPaint" class="tool"><svg><use href="#brush"/></svg> Paint</button>
       <button id="toolPan" class="tool"><svg><use href="#hand"/></svg> Pan</button>
     </div>
-    <div class="tool-group history"><button id="undo" class="tool"><svg><use href="#undo-icon"/></svg> Undo</button><button id="redo" class="tool"><svg><use href="#redo-icon"/></svg> Redo</button><button id="reset" class="tool"><svg><use href="#reset-icon"/></svg> Reset</button></div>
+    <div class="tool-group history">
+      <button id="undo" class="tool"><svg><use href="#undo-icon"/></svg> Undo</button>
+      <button id="redo" class="tool"><svg><use href="#redo-icon"/></svg> Redo</button>
+      <button id="reset" class="tool"><svg><use href="#reset-icon"/></svg> Reset</button>
+    </div>
   </div>
   <div id="paintOptions" class="tool-options" hidden>
-    <button id="black" class="swatch black" aria-label="Black brush" title="Black brush"></button><button id="white" class="swatch white" aria-label="White brush, erase" title="White brush, erase"></button>
-    <button id="eraser" class="secondary" aria-pressed="false">Erase</button>
+    <button id="black" class="swatch black" aria-label="Black brush" title="Black brush"></button>
+    <button id="white" class="swatch white" aria-label="White brush, erase" title="White brush, erase"></button>
+    <button id="eraser" class="btn-outline" aria-pressed="false">Erase</button>
     <label>Color <input id="color" type="color" value="#000000" aria-label="Choose brush color"></label>
     <input id="hexColor" type="text" value="#000000" maxlength="7" aria-label="Hex brush color">
-    <button id="pickColor" class="secondary" aria-pressed="false"><svg><use href="#pipette"/></svg> Pick from image</button>
-    <label>Brush size <input id="size" type="range" min="1" max="60" value="6"><span id="sizeValue">6 px</span></label>
+    <button id="pickColor" class="btn-outline" aria-pressed="false"><svg><use href="#pipette"/></svg> Pick</button>
+    <label>Size <input id="size" type="range" min="1" max="60" value="6"><span id="sizeValue">6 px</span></label>
   </div>
-  <div id="cropOptions" class="tool-options"><span>Drag a box around the structure. Adjust its corners as needed.</span><button id="applyCrop" class="secondary" disabled>Apply crop</button><button id="clearCrop" class="quiet" disabled>Clear selection</button></div>
-  <div class="viewport-wrap"><div id="viewport" tabindex="0" aria-label="Image editing canvas"><div id="stage"><canvas id="canvas"></canvas><canvas id="overlay"></canvas></div></div></div>
+  <div id="cropOptions" class="tool-options">
+    <span>Drag a box around the structure. Adjust its corners as needed.</span>
+    <button id="applyCrop" class="btn-outline" disabled>Apply crop</button>
+    <button id="clearCrop" class="btn-link" disabled>Clear</button>
+  </div>
+  <div class="viewport-wrap">
+    <div id="viewport" tabindex="0" aria-label="Image editing canvas">
+      <div id="stage"><canvas id="canvas"></canvas><canvas id="overlay"></canvas></div>
+    </div>
+  </div>
   <div id="brushCursor" aria-hidden="true" hidden></div>
-  <div class="zoom-bar"><span class="zoom-help">Ctrl + wheel to zoom · Space + drag to pan</span><div class="zoom-controls"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomValue">100%</span><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit">Fit</button></div></div>
-  <div class="editor-foot"><span id="editorInfo" class="hint"></span><div><button id="cancelEdit" class="secondary">Cancel</button><button id="saveEdit" class="primary">Save image</button></div></div>
+  <div class="zoom-bar">
+    <span class="zoom-help">Ctrl + wheel to zoom · Space + drag to pan</span>
+    <div class="zoom-controls">
+      <button id="zoomOut" aria-label="Zoom out">−</button>
+      <span id="zoomValue">100%</span>
+      <button id="zoomIn" aria-label="Zoom in">+</button>
+      <button id="fit">Fit</button>
+    </div>
+  </div>
+  <div class="editor-foot">
+    <span id="editorInfo" class="hint"></span>
+    <div>
+      <button id="cancelEdit" class="btn-outline">Cancel</button>
+      <button id="saveEdit" class="btn-solid">Save image</button>
+    </div>
+  </div>
 </dialog>
 </body>
 </html>
