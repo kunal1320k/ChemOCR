@@ -328,8 +328,42 @@ h1, h2, h3, p { margin: 0; }
 }
 .setting:hover { background: var(--surface-alt); }
 .setting span { display: flex; flex-direction: column; }
-.setting strong { font-size: 13px; font-weight: 600; }
+.setting strong { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .setting small { color: var(--muted); font-size: 12px; }
+.help-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--text);
+  font: 700 10px/1 Consolas, ui-monospace, monospace;
+  cursor: help;
+}
+.help-tip:hover, .help-tip:focus-visible { background: var(--text); color: var(--bg); }
+.help-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 7px);
+  width: 240px;
+  padding: 7px 9px;
+  background: var(--text);
+  color: var(--bg);
+  border: 1px solid var(--rule);
+  font: 400 11px/1.35 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 30;
+}
+.help-tip:hover::after, .help-tip:focus-visible::after { opacity: 1; visibility: visible; }
 
 /* SHARP SQUARE CHECKBOX */
 input[type=checkbox] {

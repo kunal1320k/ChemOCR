@@ -129,8 +129,8 @@
 
       <div class="settings-list">
         <label class="setting">
-          <span><strong>Clean background</strong><small>Remove background shading before inference.</small></span>
-          <input id="clean" type="checkbox" checked>
+          <span><strong>Clean background <button type="button" class="help-tip" data-tip="Most of the time, keep this off. Only enable it for shaded, noisy, or scanned backgrounds." aria-label="Most of the time, keep this off. Only enable it for shaded, noisy, or scanned backgrounds." onclick="event.preventDefault();event.stopPropagation();">?</button></strong><small>Remove background shading before inference.</small></span>
+          <input id="clean" type="checkbox">
         </label>
         <label class="setting">
           <span><strong>Split structures</strong><small>Detect and recognize multiple molecules in one image.</small></span>
