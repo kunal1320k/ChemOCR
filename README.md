@@ -10,8 +10,6 @@ ChemOCR is powered by [**MolParser-Mobile-V2**](https://huggingface.co/UniParser
 
 ## Quick Start (Primary — Native C++ / MolParser-Mobile-V2)
 
-No `git clone`, Python, or PyTorch installation required.
-
 1. Download **`ChemOCR-MolParser-Native-win64-v1.1.zip`** from [**Releases (`native-v1.1`)**](https://github.com/kunal1320k/ChemOCR/releases/tag/native-v1.1).
 2. Extract the full `ChemOCR-MolParser-Native` folder (keep `MolParser.exe`, `onnxruntime.dll`, `onnxruntime_providers_shared.dll`, `models/`, `static/`, `chem-runtime/`, and `chemistry/` together).
 3. Double-click **`MolParser.exe`** and open **`http://127.0.0.1:8001`**.
@@ -26,7 +24,6 @@ CLI usage:
 
 ## Highlights
 - **Native ONNX Inference:** C++20 encoder and incremental KV-cached decoder using ONNX Runtime `1.22.0` (CPU, float32) and Windows Imaging Component (WIC).
-- **Web Workspace:** Sharp Swiss-grid UI (light default + dark mode), page zoom (`− / +`, default `110%`), drag/drop and `Paste image` button, `Clean background` toggle (off by default, with tooltip for noisy/scanned diagrams), and multi-region structure splitting.
 - **Image Editor:** Crop, pan, zoom, undo/redo, reset, eraser, color picker/hex input, live 1:1 brush size preview, and zoom-safe black-outlined cursor.
 - **Copy & Export:** One-click `Copy SMILES`, `Copy SVG`, `Copy for ChemDraw` (CDX + MDL Molfile on Windows clipboard), plus downloads in 14 formats via the bundled RDKit/SELFIES worker.
 
